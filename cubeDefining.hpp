@@ -67,17 +67,17 @@ namespace cube
         switch (f)
         {
         case Face::U:
-            return "U";
+            return "UP";
         case Face::R:
-            return "R";
+            return "RIGHT";
         case Face::F:
-            return "F";
+            return "FRONT";
         case Face::D:
-            return "D";
+            return "DOWN";  
         case Face::L:
-            return "L";
+            return "LEFT";
         case Face::B:
-            return "B";
+            return "BACK";
         default:
             return "?";
         }
