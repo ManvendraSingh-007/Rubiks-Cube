@@ -3,17 +3,18 @@
 
 cube::Cube::Cube()
 {
-    cubeState = {0, 0, 0, 0, 0, 0, 0, 0, 0,
-                 1, 1, 1, 1, 1, 1, 1, 1, 1,
-                 2, 2, 2, 2, 2, 2, 2, 2, 2,
-                 3, 3, 3, 3, 3, 3, 3, 3, 3,
-                 4, 4, 4, 4, 4, 4, 4, 4, 4,
-                 5, 5, 5, 5, 5, 5, 5, 5, 5};
+    reset();
 }
 
 void cube::Cube::reset()
 {
-
+    for(int face{}; face < FACE; ++face)
+    {
+        for(int i{}; i < ROW * COLUMN; ++i)
+        {
+            cubeState[face * 9 + i] = face;
+        }
+    }
 }
 
 void cube::Cube::displayCube() const
