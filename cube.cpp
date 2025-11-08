@@ -98,7 +98,14 @@ void cube::Cube::displayCube3d() const
 
 bool cube::Cube::isSolved() const
 {
-    return true; // for now
+    for(int face{}; face < FACE; ++face)
+    {
+        for(int i{}; i < ROW * COLUMN; ++i)
+        {
+            if (!(cubeState[face * 9 + i] == face)) return false;
+        }
+    }
+    return true;
 }
 
 int main()
