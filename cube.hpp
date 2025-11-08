@@ -15,12 +15,9 @@ namespace cube
         void displayCube() const;
         void displayFace(int face) const;
         void displayCube3d() const;
+        void inputCubeState();
         bool isSolved() const;
 
-
-        static constexpr int FACE{6};
-        static constexpr int ROW{3};
-        static constexpr int COLUMN{3};
     };
 
 }
