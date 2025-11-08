@@ -17,6 +17,8 @@ namespace cube
         void displayCube3d() const;
         void cubeOrientationGuide() const;
         void inputCubeState();
+        std::string serializeCube() const;
+        void printSerializedCube() const;
         bool isSolved() const;
 
     };

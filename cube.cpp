@@ -234,6 +234,24 @@ void cube::Cube::inputCubeState()
     }
 }
 
+std::string cube::Cube::serializeCube() const
+{
+    std::string out;
+    out.reserve(STICKERS); // reserve 54 chars
+    for (int i = 0; i < STICKERS; ++i)
+        out += std::to_string(cubeState[i]);
+    return out;
+}
+
+void cube::Cube::printSerializedCube() const
+{
+    for (auto &&i : cubeState)
+    {
+        std::cout << i;
+    }
+    
+}
+
 int main()
 {
 
