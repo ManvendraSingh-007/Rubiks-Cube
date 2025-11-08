@@ -8,9 +8,9 @@ cube::Cube::Cube()
 
 void cube::Cube::reset()
 {
-    for(int face{}; face < FACE; ++face)
+    for (int face{}; face < FACE; ++face)
     {
-        for(int i{}; i < ROW * COLUMN; ++i)
+        for (int i{}; i < ROW * COLUMN; ++i)
         {
             cubeState[face * 9 + i] = face;
         }
@@ -22,15 +22,15 @@ void cube::Cube::displayCube() const
     std::cout << "#========================================================#\n";
     std::cout << "    Face1    Face2    Face3    Face4    Face5    Face6\n";
 
-    size_t index {0};
-    int row1 {0}, row2 {3}, row3 {6};
-    for(int row{}; row < ROW; ++row)
+    size_t index{0};
+    int row1{0}, row2{3}, row3{6};
+    for (int row{}; row < ROW; ++row)
     {
         std::cout << "    ";
-        for(int face{}; face < FACE; ++face)
+        for (int face{}; face < FACE; ++face)
         {
-            index = (face == 0) ? 0 : index+6;
-            for(int col{}; col < COLUMN; ++col)
+            index = (face == 0) ? 0 : index + 6;
+            for (int col{}; col < COLUMN; ++col)
             {
                 std::cout << (cubeState[index]) << ' ';
                 index++;
@@ -50,7 +50,7 @@ void cube::Cube::displayFace(int face) const
         return;
     }
 
-    int startFrom {face*9};
+    int startFrom{face * 9};
     std::cout << "#========================================================#\n";
     std::cout << "  Face - " << (face) << "\n";
 
@@ -70,7 +70,7 @@ void cube::Cube::displayFace(int face) const
 void cube::Cube::displayCube3d() const
 {
     std::cout << "#========================================================#\n";
-    size_t index {1};
+    size_t index{1};
     std::cout << "[\n";
     for (size_t face = 0; face < FACE; ++face)
     {
@@ -80,16 +80,19 @@ void cube::Cube::displayCube3d() const
             std::cout << "    [";
             for (size_t col = 0; col < COLUMN; ++col)
             {
-                std::cout << cubeState[index-1];
-                if (!(col == COLUMN-1)) std::cout << ", ";
+                std::cout << cubeState[index - 1];
+                if (!(col == COLUMN - 1))
+                    std::cout << ", ";
                 index++;
             }
             std::cout << "]";
-            if (!(row == ROW-1)) std::cout << ", ";
+            if (!(row == ROW - 1))
+                std::cout << ", ";
             std::cout << "\n";
         }
         std::cout << "  ]";
-        if (!(face == FACE-1)) std::cout << ", ";
+        if (!(face == FACE - 1))
+            std::cout << ", ";
         std::cout << "\n";
     }
     std::cout << "]\n";
@@ -98,11 +101,12 @@ void cube::Cube::displayCube3d() const
 
 bool cube::Cube::isSolved() const
 {
-    for(int face{}; face < FACE; ++face)
+    for (int face{}; face < FACE; ++face)
     {
-        for(int i{}; i < ROW * COLUMN; ++i)
+        for (int i{}; i < ROW * COLUMN; ++i)
         {
-            if (!(cubeState[face * 9 + i] == face)) return false;
+            if (!(cubeState[face * 9 + i] == face))
+                return false;
         }
     }
     return true;
