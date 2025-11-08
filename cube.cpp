@@ -121,12 +121,12 @@ Always START with White (U) on top and Green (F) facing you.
 Then, for each face, REORIENT your cube as described below:
 
 Input order of faces:
-  1. U (White / top)     — Blue on top, White facing you
-  2. R (Red / right)     — White on top, Red facing you
-  3. F (Green / front)   — White on top, Green facing you
-  4. D (Yellow / bottom) — Green on top, White at back
-  5. L (Orange / left)   — White on top, Orange facing you
-  6. B (Blue / back)     — White on top, Blue facing away
+  0. U (White / top)     ->  Blue on top, White facing you
+  1. R (Red / right)     ->  White on top, Red facing you
+  2. F (Green / front)   ->  White on top, Green facing you
+  3. D (Yellow / bottom) ->  Green on top, White at back
+  4. L (Orange / left)   ->  White on top, Orange facing you
+  5. B (Blue / back)     ->  White on top, Blue facing away
 Enter stickers row by row (top to bottom, left to right).
 #========================================================#
 
@@ -259,6 +259,7 @@ int main()
     abc.inputCubeState();
     abc.displayCube();
     abc.displayCube3d();
+    abc.printSerializedCube();
 
     return 0;
 }
