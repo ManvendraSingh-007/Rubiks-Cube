@@ -15,6 +15,7 @@ namespace cube
         void displayCube() const;
         void displayFace(int face) const;
         void displayCube3d() const;
+        void cubeOrientationGuide() const;
         void inputCubeState();
         bool isSolved() const;
 
