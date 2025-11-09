@@ -1,5 +1,6 @@
 #pragma once
 #include <array>
+#include "cubeDefining.hpp"
 
 namespace cube
 {
@@ -11,6 +12,7 @@ namespace cube
         void rotateFaceCW(int face);
         void rotateFaceCCW(int face);
         void rotateFace180(int face);
+        void rotateU();
 
     public:
         Cube();
@@ -24,8 +26,8 @@ namespace cube
         void printSerializedCube() const;
         bool isSolved() const;
 
-        bool applyMove(int face, int turn) noexcept;
-        void applyMove(Face face, Turn turn) noexcept;
+        bool applyMove(int face, int turn);
+        void processMove(cube::Face face, cube::Turn turn);
 
     };
 

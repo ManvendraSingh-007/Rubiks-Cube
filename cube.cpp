@@ -2,7 +2,6 @@
 #include <limits>
 #include <bitset>
 #include "cube.hpp"
-#include "cubeDefining.hpp"
 
 cube::Cube::Cube()
 {
@@ -251,21 +250,21 @@ void cube::Cube::printSerializedCube() const
     }
 }
 
-bool cube::Cube::applyMove(int faceIndex, int turnIndex) noexcept
+bool cube::Cube::applyMove(int faceIndex, int turnIndex)
 {
     if (faceIndex < 0 || faceIndex >= FACE)
         return false;
     if (turnIndex < 0 || turnIndex > 2)
         return false;
 
-    const Face f = static_cast<Face>(faceIndex);
-    const Turn t = static_cast<Turn>(turnIndex);
+    cube::Face f = static_cast<cube::Face>(faceIndex); // if faceIndex = 0, -> Face::U
+    cube::Turn t = static_cast<cube::Turn>(turnIndex); // if turnIndex = 0, -> Turn::CW
 
-    applyMove(f, t);
+    processMove(f, t); // (Face::U, Turn::CW)
     return true;
 }
 
-void cube::Cube::applyMove(Face face, Turn turn) noexcept
+void cube::Cube::processMove(cube::Face face, cube::Turn turn)
 {
     switch (turn)
     {
@@ -321,14 +320,45 @@ void cube::Cube::rotateFace180(int face)
     rotateFaceCW(face);
 }
 
+void cube::Cube::rotateU()
+{
+    rotateFaceCW(static_cast<int>(Face::U));
+
+    std::array<int,3> temp;
+    for (int i=0;i<3;++i) temp[i] = cubeState[idx(Face::L, 0, i)];
+
+    for (int i=0;i<3;++i)
+        cubeState[idx(Face::L, 0, i)] = cubeState[idx(Face::B, 0, i)];
+
+    for (int i=0;i<3;++i)
+        cubeState[idx(Face::B, 0, i)] = cubeState[idx(Face::R, 0, i)];
+
+    for (int i=0;i<3;++i)
+        cubeState[idx(Face::R, 0, i)] = cubeState[idx(Face::F, 0, i)];
+
+    for (int i=0;i<3;++i)
+        cubeState[idx(Face::F, 0, i)] = temp[i];
+}
+
 int main()
 {
 
-    cube::Cube abc;
-    abc.inputCubeState();
-    abc.displayCube();
-    abc.displayCube3d();
-    abc.printSerializedCube();
+    cube::Cube c;
+    c.reset();
+
+    std::cout << "Before:\n";
+    c.printSerializedCube();
+    c.displayCube();
+
+    c.applyMove(0, 0); // Face=0 (U), Turn=0 (CW)
+    std::cout << "After U CW:\n";
+    c.printSerializedCube();
+    c.displayCube();
+
+    c.applyMove(0, 1); // Face=0 (U), Turn=1 (CCW)
+    std::cout << "After U CCW:\n";
+    c.printSerializedCube();
+    c.displayCube();
 
     return 0;
 }
