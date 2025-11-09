@@ -8,6 +8,9 @@ namespace cube
     {
     private:
         std::array<int, 54> cubeState;
+        void rotateFaceCW(int face);
+        void rotateFaceCCW(int face);
+        void rotateFace180(int face);
 
     public:
         Cube();
@@ -20,6 +23,9 @@ namespace cube
         std::string serializeCube() const;
         void printSerializedCube() const;
         bool isSolved() const;
+
+        bool applyMove(int face, int turn) noexcept;
+        void applyMove(Face face, Turn turn) noexcept;
 
     };
 
