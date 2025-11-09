@@ -286,6 +286,41 @@ void cube::Cube::applyMove(Face face, Turn turn) noexcept
     }
 }
 
+void cube::Cube::rotateFaceCW(int face)
+{
+    int start {face * 9};
+    int tempArray[9];
+
+    for (int i{}; i < ROW * COLUMN; ++i)
+    {
+        tempArray[i] = cubeState[start + i];
+    }
+
+    cubeState[start + 0] = tempArray[6];
+    cubeState[start + 1] = tempArray[3];
+    cubeState[start + 2] = tempArray[0];
+    cubeState[start + 3] = tempArray[7];
+    cubeState[start + 4] = tempArray[4];
+    cubeState[start + 5] = tempArray[1];
+    cubeState[start + 6] = tempArray[8];
+    cubeState[start + 7] = tempArray[5];
+    cubeState[start + 8] = tempArray[2];
+    
+}
+
+void cube::Cube::rotateFaceCCW(int face)
+{
+    rotateFaceCW(face);
+    rotateFaceCW(face);
+    rotateFaceCW(face);
+}
+
+void cube::Cube::rotateFace180(int face)
+{
+    rotateFaceCW(face);
+    rotateFaceCW(face);
+}
+
 int main()
 {
 
