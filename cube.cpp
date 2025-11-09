@@ -266,6 +266,42 @@ bool cube::Cube::applyMove(int faceIndex, int turnIndex)
 
 void cube::Cube::processMove(cube::Face face, cube::Turn turn)
 {
+    switch (face)
+    {
+    case Face::U:
+        if (turn == Turn::CW) rotateU();
+        else if (turn == Turn::CCW) rotateUprime();
+        else rotateU2();
+        break;
+    case Face::R:
+        if (turn == Turn::CW) rotateR();
+        else if (turn == Turn::CCW) rotateRprime();
+        else rotateR2();
+        break;
+    case Face::F:
+        if (turn == Turn::CW) rotateF();
+        else if (turn == Turn::CCW) rotateFprime();
+        else rotateF2();
+        break;
+    case Face::D:
+        if (turn == Turn::CW) rotateD();
+        else if (turn == Turn::CCW) rotateDprime();
+        else rotateD2();
+        break;
+    case Face::L:
+        if (turn == Turn::CW) rotateL();
+        else if (turn == Turn::CCW) rotateLprime();
+        else rotateL2();
+        break;
+    case Face::B:
+        if (turn == Turn::CW) rotateB();
+        else if (turn == Turn::CCW) rotateBprime();
+        else rotateB2();
+        break;
+    
+    default:
+        break;
+    }
 }
 
 void cube::Cube::rotateFaceCW(int face)
@@ -309,26 +345,27 @@ void cube::Cube::rotateU()
     rotateFaceCW(static_cast<int>(Face::U));
 
     std::array<int, 3> tmp;
-    // save front top
+    // Save front top row
     for (int i = 0; i < 3; ++i)
         tmp[i] = cubeState[idx(Face::F, 0, i)];
 
-    // F.top  <- L.top
+    // F.top <- R.top
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, 0, i)] = cubeState[idx(Face::L, 0, i)];
+        cubeState[idx(Face::F, 0, i)] = cubeState[idx(Face::R, 0, i)];
 
-    // L.top <- B.top
+    // R.top <- B.top
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::L, 0, i)] = cubeState[idx(Face::B, 0, i)];
+        cubeState[idx(Face::R, 0, i)] = cubeState[idx(Face::B, 0, i)];
 
-    // B.top <- R.top
+    // B.top <- L.top
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, 0, i)] = cubeState[idx(Face::R, 0, i)];
+        cubeState[idx(Face::B, 0, i)] = cubeState[idx(Face::L, 0, i)];
 
-    // R.top <- tmp (old F.top)
+    // L.top <- tmp (old F.top)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::R, 0, i)] = tmp[i];
+        cubeState[idx(Face::L, 0, i)] = tmp[i];
 }
+
 
 void cube::Cube::rotateUprime()
 {
@@ -350,26 +387,27 @@ void cube::Cube::rotateD()
     rotateFaceCW(static_cast<int>(Face::D));
 
     std::array<int, 3> tmp;
-    // save front bottom
+    // Save front bottom row
     for (int i = 0; i < 3; ++i)
         tmp[i] = cubeState[idx(Face::F, 2, i)];
 
-    // F.bottom <- R.bottom
+    // F.bottom <- L.bottom (instead of R)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, 2, i)] = cubeState[idx(Face::R, 2, i)];
+        cubeState[idx(Face::F, 2, i)] = cubeState[idx(Face::L, 2, i)];
 
-    // R.bottom <- B.bottom
+    // L.bottom <- B.bottom
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::R, 2, i)] = cubeState[idx(Face::B, 2, i)];
+        cubeState[idx(Face::L, 2, i)] = cubeState[idx(Face::B, 2, i)];
 
-    // B.bottom <- L.bottom
+    // B.bottom <- R.bottom
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, 2, i)] = cubeState[idx(Face::L, 2, i)];
+        cubeState[idx(Face::B, 2, i)] = cubeState[idx(Face::R, 2, i)];
 
-    // L.bottom <- tmp (old F.bottom)
+    // R.bottom <- tmp (old F.bottom)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::L, 2, i)] = tmp[i];
+        cubeState[idx(Face::R, 2, i)] = tmp[i];
 }
+
 
 void cube::Cube::rotateDprime()
 {
@@ -394,22 +432,21 @@ void cube::Cube::rotateR()
     for (int i = 0; i < 3; ++i)
         tmp[i] = cubeState[idx(Face::U, i, 2)];
 
-    // U.col2 <- L? No — correct cycle is: U.col2 <- B.col0 (reversed)
-    // U.col2 = [B(2,0), B(1,0), B(0,0)]
+    // U.col2 <- F.col2
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::U, i, 2)] = cubeState[idx(Face::B, 2 - i, 0)];
+        cubeState[idx(Face::U, i, 2)] = cubeState[idx(Face::F, i, 2)];
 
-    // B.col0 <- D.col2 (reversed)
+    // F.col2 <- D.col2
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, i, 0)] = cubeState[idx(Face::D, 2 - i, 2)];
+        cubeState[idx(Face::F, i, 2)] = cubeState[idx(Face::D, i, 2)];
 
-    // D.col2 <- F.col2
+    // D.col2 <- reversed(B.col0)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::D, i, 2)] = cubeState[idx(Face::F, i, 2)];
+        cubeState[idx(Face::D, i, 2)] = cubeState[idx(Face::B, 2 - i, 0)];
 
-    // F.col2 <- tmp (old U.col2)
+    // B.col0 <- reversed(tmp)  (tmp was U.col2
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, i, 2)] = tmp[i];
+        cubeState[idx(Face::B, i, 0)] = tmp[2 - i];
 }
 
 void cube::Cube::rotateRprime()
@@ -431,25 +468,25 @@ void cube::Cube::rotateL()
     rotateFaceCW(static_cast<int>(Face::L));
 
     std::array<int, 3> tmp;
-    // save U left column
+    // save U.col0 (top->bottom)
     for (int i = 0; i < 3; ++i)
         tmp[i] = cubeState[idx(Face::U, i, 0)];
 
-    // U.col0 <- F.col0
+    // U.col0 <- reversed(B.col2)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::U, i, 0)] = cubeState[idx(Face::F, i, 0)];
+        cubeState[idx(Face::U, i, 0)] = cubeState[idx(Face::B, 2 - i, 2)];
 
-    // F.col0 <- D.col0
+    // B.col2 <- reversed(D.col0)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, i, 0)] = cubeState[idx(Face::D, i, 0)];
+        cubeState[idx(Face::B, i, 2)] = cubeState[idx(Face::D, 2 - i, 0)];
 
-    // D.col0 <- B.col2 (reversed)
+    // D.col0 <- F.col0
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::D, i, 0)] = cubeState[idx(Face::B, 2 - i, 2)];
+        cubeState[idx(Face::D, i, 0)] = cubeState[idx(Face::F, i, 0)];
 
-    // B.col2 <- tmp (old U.col0) reversed into B col2 top->bottom
+    // F.col0 <- tmp (old U.col0)
     for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, i, 2)] = tmp[2 - i];
+        cubeState[idx(Face::F, i, 0)] = tmp[i];
 }
 
 void cube::Cube::rotateLprime()
@@ -549,21 +586,22 @@ void cube::Cube::rotateB2()
 int main()
 {
 
-    cube::Cube c = {2, 3, 3, 5, 0, 5, 5, 0, 0, 5, 1, 5, 4, 1, 1, 2, 5, 2, 0, 1, 1, 3, 2, 2, 1, 5, 0, 2, 3, 4, 0, 3, 0, 5, 3, 3, 3, 4, 4, 2, 4, 2, 3, 4, 0, 1, 1, 4, 2, 5, 0, 1, 4, 4};
 
-    std::cout << "Before:\n";
-    c.printSerializedCube();
-    c.displayCube();
+    cube::Cube c;
 
-    c.applyMove(0, 0); // Face=0 (U), Turn=0 (CW)
-    std::cout << "After U CW:\n";
-    c.printSerializedCube();
     c.displayCube();
+    int faces[] = {0,1,2,3,4,5};
+    int turn = 0;
 
-    c.applyMove(0, 1); // Face=0 (U), Turn=1 (CCW)
-    std::cout << "After U CCW:\n";
-    c.printSerializedCube();
-    c.displayCube();
+    for (int i{}; i < 6; i++)
+    {
+        for(int j{}; j < 4; j++)
+        {
+            c.applyMove(faces[i], turn);
+            c.displayCube();
+            std::cout << "\n\n";
+        }
+    }
 
     return 0;
 }
