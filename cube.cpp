@@ -27,7 +27,7 @@ void cube::Cube::displayCube() const
 
     for (int row{}; row < ROW; ++row)
     {
-        int index{row*3};
+        int index{row * 3};
         std::cout << "    ";
         for (int face{}; face < FACE; ++face)
         {
@@ -249,7 +249,41 @@ void cube::Cube::printSerializedCube() const
     {
         std::cout << i;
     }
-    
+}
+
+bool cube::Cube::applyMove(int faceIndex, int turnIndex) noexcept
+{
+    if (faceIndex < 0 || faceIndex >= FACE)
+        return false;
+    if (turnIndex < 0 || turnIndex > 2)
+        return false;
+
+    const Face f = static_cast<Face>(faceIndex);
+    const Turn t = static_cast<Turn>(turnIndex);
+
+    applyMove(f, t);
+    return true;
+}
+
+void cube::Cube::applyMove(Face face, Turn turn) noexcept
+{
+    switch (turn)
+    {
+    case Turn::CW:
+        rotateFaceCW(static_cast<int>(face));
+        break;
+
+    case Turn::CCW:
+        rotateFaceCCW(static_cast<int>(face));
+        break;
+
+    case Turn::Double:
+        rotateFace180(static_cast<int>(face));
+        break;
+
+    default:
+        break;
+    }
 }
 
 int main()
