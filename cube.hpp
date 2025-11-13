@@ -40,7 +40,8 @@ namespace cube
 
     public:
         Cube();
-        Cube(std::initializer_list<int> cubeList) {}
+        Cube(std::initializer_list<int> cubeList);
+        bool colorMode {false};
 
         void reset();
 
