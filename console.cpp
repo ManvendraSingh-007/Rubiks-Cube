@@ -1,12 +1,16 @@
 #include <iostream>
 #include <limits>
+#include <cstdlib>
 #include "cube.hpp"
 
 std::string helpQuery = R"(dca - Display Cube in Array Style
 dcf - Display all Individual Faces
-df - Display Particular face --f {0, 1, 2, 3, 4, 5}
+df - Display Particular face {0, 1, 2, 3, 4, 5}
+cm - Display unfolded view of Cube 
 sc - reset cube to an solved state
 rc - randomize cube to an scrammbled state
+cls - Clear the terminal
+toggle - Change the display mode to Numbers or Alphabet
 
 -- Rotation Commands
 
@@ -54,6 +58,16 @@ void welcome()
                                             Type help to get to know the commands)
                                         . ... ... ... ... ... ... ... ... ... ... ... .
 )";
+}
+
+void clearTerminal() {
+    // Check if the OS is Windows (defined by _WIN32 or _WIN64)
+    #if defined(_WIN32) || defined(_WIN64)
+        std::system("cls");
+    #else
+        // non-Windows (Linux, macOS, etc.) use "clear"
+        std::system("clear");
+    #endif
 }
 
 void processCommand(std::string &command, cube::Cube &cube)
@@ -124,6 +138,15 @@ void processCommand(std::string &command, cube::Cube &cube)
 
         cube.displayCube();
     }
+
+    else if (command == "toggle" || command == "mode")
+    {
+        if (cube.colorMode) cube.colorMode = false;
+        else cube.colorMode = true;
+    }
+
+    else if (command == "cls")
+        clearTerminal();
 
     else
     {
