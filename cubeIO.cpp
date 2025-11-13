@@ -3,7 +3,6 @@
 #include <limits>
 #include "cube.hpp"
 
-
 void cube::Cube::cubeOrientationGuide() const
 {
     std::cout << R"(#================ Cube Orientation Guide ================#
@@ -37,7 +36,10 @@ void cube::Cube::displayCube() const
         {
             for (int col{}; col < COLUMN; ++col)
             {
-                std::cout << (cubeState[index]) << ' ';
+                if (colorMode)
+                    std::cout << colorName(static_cast<cube::Color>(cubeState[index])) << ' ';
+                else
+                    std::cout << cubeState[index] << ' ';
                 index++;
             }
             std::cout << "   ";
@@ -65,7 +67,10 @@ void cube::Cube::displayFace(int face) const
         std::cout << "    ";
         for (int col = 0; col < COLUMN; col++)
         {
-            std::cout << cubeState[startFrom] << ' ';
+            if (colorMode)
+                std::cout << colorName(static_cast<cube::Color>(cubeState[startFrom])) << ' ';
+            else
+                std::cout << cubeState[startFrom] << ' ';
             startFrom++;
         }
         std::cout << '\n';
@@ -86,7 +91,10 @@ void cube::Cube::displayCube3d() const
             std::cout << "    [";
             for (size_t col = 0; col < COLUMN; ++col)
             {
-                std::cout << cubeState[index - 1];
+                if (colorMode)
+                    std::cout << colorName(static_cast<cube::Color>(cubeState[index - 1]));
+                else
+                    std::cout << cubeState[index - 1];
                 if (!(col == COLUMN - 1))
                     std::cout << ", ";
                 index++;
@@ -210,7 +218,12 @@ std::string cube::Cube::serializeCube() const
     std::string out;
     out.reserve(STICKERS); // reserve 54 chars
     for (int i = 0; i < STICKERS; ++i)
-        out += std::to_string(cubeState[i]);
+    {
+        if (colorMode)
+            out += colorName(static_cast<cube::Color>(cubeState[i]));
+        else
+            out += std::to_string(cubeState[i]);
+    }
     return out;
 }
 
@@ -218,6 +231,9 @@ void cube::Cube::printSerializedCube() const
 {
     for (auto &&i : cubeState)
     {
-        std::cout << i;
+        if (colorMode)
+            std::cout << colorName(static_cast<cube::Color>(i));
+        else
+            std::cout << i;
     }
 }
