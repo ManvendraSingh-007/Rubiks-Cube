@@ -36,10 +36,8 @@ void cube::Cube::displayCube() const
         {
             for (int col{}; col < COLUMN; ++col)
             {
-                if (colorMode)
-                    std::cout << colorName(static_cast<cube::Color>(cubeState[index])) << ' ';
-                else
-                    std::cout << cubeState[index] << ' ';
+                printSticker(index);
+                std::cout << ' ';
                 index++;
             }
             std::cout << "   ";
@@ -67,10 +65,8 @@ void cube::Cube::displayFace(int face) const
         std::cout << "    ";
         for (int col = 0; col < COLUMN; col++)
         {
-            if (colorMode)
-                std::cout << colorName(static_cast<cube::Color>(cubeState[startFrom])) << ' ';
-            else
-                std::cout << cubeState[startFrom] << ' ';
+            printSticker(startFrom);
+            std::cout << ' ';
             startFrom++;
         }
         std::cout << '\n';
@@ -91,10 +87,7 @@ void cube::Cube::displayCube3d() const
             std::cout << "    [";
             for (size_t col = 0; col < COLUMN; ++col)
             {
-                if (colorMode)
-                    std::cout << colorName(static_cast<cube::Color>(cubeState[index - 1]));
-                else
-                    std::cout << cubeState[index - 1];
+                printSticker(index - 1);
                 if (!(col == COLUMN - 1))
                     std::cout << ", ";
                 index++;
@@ -211,6 +204,64 @@ void cube::Cube::inputCubeState()
                 global_counts[vals[c]]++;
         }
     }
+}
+
+void cube::Cube::displayCrossMap() const
+{
+    std::cout << "#========================================================#\n";
+
+    for (int i{45}; i < 54; ++i)
+    {
+        if (i % 3 == 0)
+        {
+            std::cout << '\n';
+            std::cout << "      ";
+        }
+
+        printSticker(i);
+        std::cout << ' ';
+    }
+
+    std::cout << '\n';
+    for (int i{}; i < 3; ++i)
+    {
+        int startIndex[4] = {9 * 4 + 3 * i, 9 * 0 + 3 * i, 9 * 1 + 3 * i, 9 * 3 + 3 * i};
+        int startFrom = startIndex[0];
+        for (int j{}; j < 12; ++j)
+        {
+            if (j % 3 == 0)
+                startFrom = startIndex[j / 3];
+            printSticker(startFrom);
+            std::cout << ' ';
+            startFrom++;
+        }
+        if (i + 1 <= 2)
+        {
+            std::cout << '\n';
+        }
+    }
+
+    for (int i{18}; i < 27; ++i)
+    {
+        if (i % 3 == 0)
+        {
+            std::cout << '\n';
+            std::cout << "      ";
+        }
+
+        printSticker(i);
+        std::cout << ' ';
+    }
+
+    std::cout << "\n\n#========================================================#\n";
+}
+
+void cube::Cube::printSticker(int index) const
+{
+    if (colorMode)
+        std::cout << colorName(static_cast<cube::Color>(cubeState[index]));
+    else
+        std::cout << cubeState[index];
 }
 
 std::string cube::Cube::serializeCube() const

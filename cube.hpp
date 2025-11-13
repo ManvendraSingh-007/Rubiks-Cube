@@ -38,6 +38,8 @@ namespace cube
         void rotateL2();
         void rotateB2();
 
+        void printSticker(int index) const;
+
     public:
         Cube();
         Cube(std::initializer_list<int> cubeList);
@@ -48,6 +50,7 @@ namespace cube
         void displayCube() const;
         void displayFace(int face) const;
         void displayCube3d() const;
+        void displayCrossMap() const;
         void cubeOrientationGuide() const;
         void inputCubeState();
         std::string serializeCube() const;

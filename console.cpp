@@ -6,7 +6,7 @@
 std::string helpQuery = R"(dca - Display Cube in Array Style
 dcf - Display all Individual Faces
 df - Display Particular face {0, 1, 2, 3, 4, 5}
-cm - Display unfolded view of Cube 
+cm - Display unfolded view of Cube (Cross Map)
 sc - reset cube to an solved state
 rc - randomize cube to an scrammbled state
 cls - Clear the terminal
@@ -95,6 +95,10 @@ void processCommand(std::string &command, cube::Cube &cube)
         std::cin >> face;
         cube.displayFace(face); // Example, display face 0
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    }
+    else if (command == "cm")
+    {
+        cube.displayCrossMap();
     }
     else if (command == "sc" || command == "reset")
     {
