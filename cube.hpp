@@ -40,15 +40,10 @@ namespace cube
 
     public:
         Cube();
-        Cube(std::initializer_list<int> cubeList)
-        {
-            if (cubeList.size() != cubeState.size())
-            {
-                throw std::invalid_argument("initializer list must contain 54 elements");
-            }
-            std::copy(cubeList.begin(), cubeList.end(), cubeState.begin());
-        }
+        Cube(std::initializer_list<int> cubeList) {}
+
         void reset();
+
         void displayCube() const;
         void displayFace(int face) const;
         void displayCube3d() const;
@@ -59,7 +54,6 @@ namespace cube
         bool isSolved() const;
 
         bool applyMove(int face, int turn);
-        void processMove(cube::Face face, cube::Turn turn);
 
     };
 
