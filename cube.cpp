@@ -42,68 +42,6 @@ bool cube::Cube::isSolved() const
     return true;
 }
 
-bool cube::Cube::applyMove(int faceIndex, int turnIndex)
-{
-    if (faceIndex < 0 || faceIndex >= FACE)
-        return false;
-    if (turnIndex < 0 || turnIndex > 2)
-        return false;
-
-    cube::Face face = static_cast<cube::Face>(faceIndex); // if faceIndex = 0, -> Face::U
-    cube::Turn turn = static_cast<cube::Turn>(turnIndex); // if turnIndex = 0, -> Turn::CW
-
-    switch (face)
-    {
-    case Face::U:
-        if (turn == Turn::CW)
-            rotateU();
-        else if (turn == Turn::CCW)
-            rotateUprime();
-        rotateU2();
-        break;
-    case Face::R:
-        if (turn == Turn::CW)
-            rotateR();
-        else if (turn == Turn::CCW)
-            rotateRprime();
-        rotateR2();
-        break;
-    case Face::F:
-        if (turn == Turn::CW)
-            rotateF();
-        else if (turn == Turn::CCW)
-            rotateFprime();
-        rotateF2();
-        break;
-    case Face::D:
-        if (turn == Turn::CW)
-            rotateD();
-        else if (turn == Turn::CCW)
-            rotateDprime();
-        rotateD2();
-        break;
-    case Face::L:
-        if (turn == Turn::CW)
-            rotateL();
-        else if (turn == Turn::CCW)
-            rotateLprime();
-        rotateL2();
-        break;
-    case Face::B:
-        if (turn == Turn::CW)
-            rotateB();
-        else if (turn == Turn::CCW)
-            rotateBprime();
-        rotateB2();
-        break;
-
-    default:
-        break;
-    }
-
-    return true;
-}
-
 // FACE ROTATION PRIMITIVES - The Core Algorithms
 
 /// Rotate a face 90° clockwise (CW)
@@ -187,285 +125,392 @@ void cube::Cube::rotateFace180(int face)
     cubeState[start + 8] = tempArray[0];
 }
 
-// === U move (Up face clockwise) ===
-// Affects top rows of F, R, B, L (row 0)
-void cube::Cube::rotateU()
-{
-    rotateFaceCW(static_cast<int>(Face::U));
+// Edge Cycling
 
+/// Apply side effects for U (Up) face rotation
+/// Cycles top rows: F→R→B→L→F (or reverse if CCW/180)
+bool cube::Cube::rotateAdjacentU(Turn turn)
+{
     std::array<int, 3> tmp;
-    // Save front top row
-    for (int i = 0; i < 3; ++i)
-        tmp[i] = cubeState[idx(Face::F, 0, i)];
 
-    // F.top <- R.top
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, 0, i)] = cubeState[idx(Face::R, 0, i)];
+    if (turn == Turn::CW)
+    {
+        // Save F top row
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::F, 0, i)];
 
-    // R.top <- B.top
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::R, 0, i)] = cubeState[idx(Face::B, 0, i)];
+        // F ← R
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, 0, i)] = cubeState[idx(Face::R, 0, i)];
 
-    // B.top <- L.top
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, 0, i)] = cubeState[idx(Face::L, 0, i)];
+        // R ← B
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, 0, i)] = cubeState[idx(Face::B, 0, i)];
 
-    // L.top <- tmp (old F.top)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::L, 0, i)] = tmp[i];
-}
+        // B ← L
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, 0, i)] = cubeState[idx(Face::L, 0, i)];
 
-void cube::Cube::rotateUprime()
-{
-    rotateU();
-    rotateU();
-    rotateU();
-}
-
-void cube::Cube::rotateU2()
-{
-    rotateU();
-    rotateU();
-}
-
-// === D move (Down face clockwise) ===
-// Affects bottom rows of F, R, B, L (row 2)
-// Cycle direction mirrors U but on bottom row.
-void cube::Cube::rotateD()
-{
-    rotateFaceCW(static_cast<int>(Face::D));
-
-    std::array<int, 3> tmp;
-    // Save front bottom row
-    for (int i = 0; i < 3; ++i)
-        tmp[i] = cubeState[idx(Face::F, 2, i)];
-
-    // F.bottom <- L.bottom (instead of R)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, 2, i)] = cubeState[idx(Face::L, 2, i)];
-
-    // L.bottom <- B.bottom
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::L, 2, i)] = cubeState[idx(Face::B, 2, i)];
-
-    // B.bottom <- R.bottom
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, 2, i)] = cubeState[idx(Face::R, 2, i)];
-
-    // R.bottom <- tmp (old F.bottom)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::R, 2, i)] = tmp[i];
-}
-
-void cube::Cube::rotateDprime()
-{
-    rotateD();
-    rotateD();
-    rotateD();
-}
-
-void cube::Cube::rotateD2()
-{
-    rotateD();
-    rotateD();
-}
-
-// === R move (Right face clockwise) ===
-// Affects right column of U, right column of F, right column of D, left column of B (note: B uses column 0 and reversed)
-void cube::Cube::rotateR()
-{
-    rotateFaceCW(static_cast<int>(Face::R));
-
-    std::array<int, 3> tmp;
-    // save U right column (row 0..2, col 2)
-    for (int i = 0; i < 3; ++i)
-        tmp[i] = cubeState[idx(Face::U, i, 2)];
-
-    // U.col2 <- F.col2
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::U, i, 2)] = cubeState[idx(Face::F, i, 2)];
-
-    // F.col2 <- D.col2
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, i, 2)] = cubeState[idx(Face::D, i, 2)];
-
-    // D.col2 <- reversed(B.col0)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::D, i, 2)] = cubeState[idx(Face::B, 2 - i, 0)];
-
-    // B.col0 <- reversed(tmp)  (tmp was U.col2
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, i, 0)] = tmp[2 - i];
-}
-
-void cube::Cube::rotateRprime()
-{
-    rotateR();
-    rotateR();
-    rotateR();
-}
-
-void cube::Cube::rotateR2()
-{
-    rotateR();
-    rotateR();
-}
-
-// === L move (Left face clockwise) ===
-// Affects left column of U, left column of F, left column of D, right column of B (note reversal for B)
-void cube::Cube::rotateL()
-{
-    rotateFaceCW(static_cast<int>(Face::L));
-
-    std::array<int, 3> tmp;
-    // save U.col0 (top->bottom)
-    for (int i = 0; i < 3; ++i)
-        tmp[i] = cubeState[idx(Face::U, i, 0)];
-
-    // U.col0 <- reversed(B.col2)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::U, i, 0)] = cubeState[idx(Face::B, 2 - i, 2)];
-
-    // B.col2 <- reversed(D.col0)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::B, i, 2)] = cubeState[idx(Face::D, 2 - i, 0)];
-
-    // D.col0 <- F.col0
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::D, i, 0)] = cubeState[idx(Face::F, i, 0)];
-
-    // F.col0 <- tmp (old U.col0)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::F, i, 0)] = tmp[i];
-}
-
-void cube::Cube::rotateLprime()
-{
-    rotateL();
-    rotateL();
-    rotateL();
-}
-
-void cube::Cube::rotateL2()
-{
-    rotateL();
-    rotateL();
-}
-
-// === F move (Front face clockwise) ===
-// Affects bottom row of U, right column of L, top row of D, left column of R (with some reversals)
-void cube::Cube::rotateF()
-{
-    rotateFaceCW(static_cast<int>(Face::F));
-
-    std::array<int, 3> tmp;
-    // save U bottom row (row 2)
-    for (int i = 0; i < 3; ++i)
-        tmp[i] = cubeState[idx(Face::U, 2, i)];
-
-    // U.bottom <- L.col2 (read top->bottom reversed)
-    // U[2][0] = L[2][2], U[2][1] = L[1][2], U[2][2] = L[0][2]
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::U, 2, i)] = cubeState[idx(Face::L, 2 - i, 2)];
-
-    // L.col2 <- D.top (row 0 left->right)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::L, i, 2)] = cubeState[idx(Face::D, 0, i)];
-
-    // D.top <- R.col0 (read top->bottom reversed)
-    // D[0][0] = R[2][0], D[0][1] = R[1][0], D[0][2] = R[0][0]
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::D, 0, i)] = cubeState[idx(Face::R, 2 - i, 0)];
-
-    // R.col0 <- tmp (old U.bottom) top->bottom
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::R, i, 0)] = tmp[i];
-}
-
-void cube::Cube::rotateFprime()
-{
-    rotateF();
-    rotateF();
-    rotateF();
-}
-
-void cube::Cube::rotateF2()
-{
-    rotateF();
-    rotateF();
-}
-
-// === B move (Back face clockwise) ===
-// Affects top row of U, left column of L, bottom row of D, right column of R (with reversals)
-void cube::Cube::rotateB()
-{
-    rotateFaceCW(static_cast<int>(Face::B));
-
-    std::array<int, 3> tmp;
-    // save U top row
-    for (int i = 0; i < 3; ++i)
-        tmp[i] = cubeState[idx(Face::U, 0, i)];
-
-    // U.top <- R.col2 (read top->bottom reversed)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::U, 0, i)] = cubeState[idx(Face::R, 2 - i, 2)];
-
-    // R.col2 <- D.bottom (row 2 left->right)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::R, i, 2)] = cubeState[idx(Face::D, 2, i)];
-
-    // D.bottom <- L.col0 (read top->bottom reversed)
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::D, 2, i)] = cubeState[idx(Face::L, 2 - i, 0)];
-
-    // L.col0 <- tmp (old U.top) top->bottom
-    for (int i = 0; i < 3; ++i)
-        cubeState[idx(Face::L, i, 0)] = tmp[i];
-}
-
-void cube::Cube::rotateBprime()
-{
-    rotateB();
-    rotateB();
-    rotateB();
-}
-
-void cube::Cube::rotateB2()
-{
-    rotateB();
-    rotateB();
-}
-
-using ActionFunction = std::function<void()>;
-void cube::Cube::randomize() {
-    std::vector<ActionFunction> action_map = {
-        nullptr, // Index 0 (unused)
-        [this]() { rotateU(); }, [this]() { rotateU2(); }, [this]() { rotateUprime(); },
-        [this]() { rotateR(); }, [this]() { rotateR2(); }, [this]() { rotateRprime(); },
-        [this]() { rotateF(); }, [this]() { rotateF2(); }, [this]() { rotateFprime(); },
-        [this]() { rotateD(); }, [this]() { rotateD2(); }, [this]() { rotateDprime(); },
-        [this]() { rotateL(); }, [this]() { rotateL2(); }, [this]() { rotateLprime(); },
-        [this]() { rotateB(); }, [this]() { rotateB2(); }, [this]() { rotateBprime(); }
-    };
-
-    // Set up random number generation for both scramble length and move selection
-    std::random_device rd;
-    std::mt19937 g(rd());
-    
-    //  Determine a random scramble length (n) between 20 and 40 moves
-    std::uniform_int_distribution<int> length_dist(20, 40);
-    int scramble_length = length_dist(g);
-
-    // Determine which function index (1 to 18) to call randomly for each step
-    std::uniform_int_distribution<int> action_dist(1, 18);
-
-    for (int i = 0; i < scramble_length; ++i) {
-        int random_action_index = action_dist(g);
-        
-        // Call the randomly selected function
-        if (action_map[random_action_index]) {
-            action_map[random_action_index](); 
-        }
+        // L ← tmp (F)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, 0, i)] = tmp[i];
     }
-    std::cout << "--- Scramble Complete ---" << std::endl;
+    else if (turn == Turn::CCW)
+    {
+        // Reverse cycle: F→L→B→R→F
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::F, 0, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, 0, i)] = cubeState[idx(Face::L, 0, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, 0, i)] = cubeState[idx(Face::B, 0, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, 0, i)] = cubeState[idx(Face::R, 0, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, 0, i)] = tmp[i];
+    }
+    else
+    { // DOUBLE
+        // Apply CW twice (or CCW twice, same result)
+        rotateAdjacentU(Turn::CW);
+        rotateAdjacentU(Turn::CW);
+    }
+
+    return true;
+}
+
+/// Apply side effects for D (Down) face rotation
+/// Cycles bottom rows: F←R←B←L←F (opposite direction of U!)
+bool cube::Cube::rotateAdjacentD(Turn turn)
+{
+    std::array<int, 3> tmp;
+
+    if (turn == Turn::CW)
+    {
+        // Save F bottom row
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::F, 2, i)];
+
+        // F ← L (reversed from U!)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, 2, i)] = cubeState[idx(Face::L, 2, i)];
+
+        // L ← B
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, 2, i)] = cubeState[idx(Face::B, 2, i)];
+
+        // B ← R
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, 2, i)] = cubeState[idx(Face::R, 2, i)];
+
+        // R ← tmp (F)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, 2, i)] = tmp[i];
+    }
+    else if (turn == Turn::CCW)
+    {
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::F, 2, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, 2, i)] = cubeState[idx(Face::R, 2, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, 2, i)] = cubeState[idx(Face::B, 2, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, 2, i)] = cubeState[idx(Face::L, 2, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, 2, i)] = tmp[i];
+    }
+    else
+    { // DOUBLE
+        rotateAdjacentD(Turn::CW);
+        rotateAdjacentD(Turn::CW);
+    }
+
+    return true;
+}
+
+/// Apply side effects for R (Right) face rotation
+/// Cycles right columns: U→F→D→B→U (with reversals for B)
+bool cube::Cube::rotateAdjacentR(Turn turn)
+{
+    std::array<int, 3> tmp;
+
+    if (turn == Turn::CW)
+    {
+        // Save U right column
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, i, 2)];
+
+        // U ← F
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, i, 2)] = cubeState[idx(Face::F, i, 2)];
+
+        // F ← D
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, i, 2)] = cubeState[idx(Face::D, i, 2)];
+
+        // D ← B (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, i, 2)] = cubeState[idx(Face::B, 2 - i, 0)];
+
+        // B ← U (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, i, 0)] = tmp[2 - i];
+    }
+    else if (turn == Turn::CCW)
+    {
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, i, 2)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, i, 2)] = cubeState[idx(Face::B, 2 - i, 0)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, i, 0)] = cubeState[idx(Face::D, i, 2)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, i, 2)] = cubeState[idx(Face::F, i, 2)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, i, 2)] = tmp[i];
+    }
+    else
+    { // DOUBLE
+        rotateAdjacentR(Turn::CW);
+        rotateAdjacentR(Turn::CW);
+    }
+
+    return true;
+}
+
+/// Apply side effects for L (Left) face rotation
+/// Cycles left columns: U←F←D←B←U (opposite of R, with reversals)
+bool cube::Cube::rotateAdjacentL(Turn turn)
+{
+    std::array<int, 3> tmp;
+
+    if (turn == Turn::CW)
+    {
+        // Save U left column
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, i, 0)];
+
+        // U ← B (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, i, 0)] = cubeState[idx(Face::B, 2 - i, 2)];
+
+        // B ← D (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, i, 2)] = cubeState[idx(Face::D, 2 - i, 0)];
+
+        // D ← F
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, i, 0)] = cubeState[idx(Face::F, i, 0)];
+
+        // F ← U
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, i, 0)] = tmp[i];
+    }
+    else if (turn == Turn::CCW)
+    {
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, i, 0)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, i, 0)] = cubeState[idx(Face::F, i, 0)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::F, i, 0)] = cubeState[idx(Face::D, i, 0)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, i, 0)] = cubeState[idx(Face::B, 2 - i, 2)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::B, i, 2)] = tmp[2 - i];
+    }
+    else
+    { // DOUBLE
+        rotateAdjacentL(Turn::CW);
+        rotateAdjacentL(Turn::CW);
+    }
+
+    return true;
+}
+
+/// Apply side effects for F (Front) face rotation
+/// Cycles: U↓→L→D↑→R→U (with reversals)
+bool cube::Cube::rotateAdjacentF(Turn turn)
+{
+    std::array<int, 3> tmp;
+
+    if (turn == Turn::CW)
+    {
+        // Save U bottom row
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, 2, i)];
+
+        // U ← L (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, 2, i)] = cubeState[idx(Face::L, 2 - i, 2)];
+
+        // L ← D
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, i, 2)] = cubeState[idx(Face::D, 0, i)];
+
+        // D ← R (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, 0, i)] = cubeState[idx(Face::R, 2 - i, 0)];
+
+        // R ← U
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, i, 0)] = tmp[i];
+    }
+    else if (turn == Turn::CCW)
+    {
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, 2, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, 2, i)] = cubeState[idx(Face::R, i, 0)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, i, 0)] = cubeState[idx(Face::D, 0, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, 0, i)] = cubeState[idx(Face::L, i, 2)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, i, 2)] = tmp[2 - i];
+    }
+    else
+    { // DOUBLE
+        rotateAdjacentF(Turn::CW);
+        rotateAdjacentF(Turn::CW);
+    }
+
+    return true;
+}
+
+/// Apply side effects for B (Back) face rotation
+/// Cycles: U↑→R→D↓→L→U (opposite of F, with reversals)
+bool cube::Cube::rotateAdjacentB(cube::Turn turn)
+{
+    std::array<int, 3> tmp;
+
+    if (turn == Turn::CW)
+    {
+        // Save U top row
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, 0, i)];
+
+        // U ← R (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, 0, i)] = cubeState[idx(Face::R, 2 - i, 2)];
+
+        // R ← D
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, i, 2)] = cubeState[idx(Face::D, 2, i)];
+
+        // D ← L (reversed)
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, 2, i)] = cubeState[idx(Face::L, 2 - i, 0)];
+
+        // L ← U
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, i, 0)] = tmp[i];
+    }
+    else if (turn == Turn::CCW)
+    {
+        for (int i = 0; i < 3; ++i)
+            tmp[i] = cubeState[idx(Face::U, 0, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::U, 0, i)] = cubeState[idx(Face::L, 2 - i, 0)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::L, i, 0)] = cubeState[idx(Face::D, 2, i)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::D, 2, i)] = cubeState[idx(Face::R, i, 2)];
+
+        for (int i = 0; i < 3; ++i)
+            cubeState[idx(Face::R, i, 2)] = tmp[2 - i];
+    }
+    else
+    { // DOUBLE
+        rotateAdjacentB(Turn::CW);
+        rotateAdjacentB(Turn::CW);
+    }
+
+    return true;
+}
+
+void cube::Cube::rotateAdjacentFace(Face face, Turn turn)
+{
+    switch (face) {
+        case Face::U: rotateAdjacentU(turn); break;
+        case Face::R: rotateAdjacentR(turn); break;
+        case Face::F: rotateAdjacentF(turn); break;
+        case Face::D: rotateAdjacentD(turn); break;
+        case Face::L: rotateAdjacentL(turn); break;
+        case Face::B: rotateAdjacentB(turn); break;
+    }
+}
+
+bool cube::Cube::applyRotation(int faceIndex, int turnIndex)
+{
+    if (faceIndex < 0 || faceIndex >= FACE)
+    {
+        return false;
+    }
+    if (turnIndex < 0 || turnIndex > 2)
+    {
+        return false;
+    }
+
+    if (turnIndex == 0) rotateFaceCW(faceIndex);
+    else if (turnIndex == 1) rotateFaceCCW(faceIndex);
+    else rotateFace180(faceIndex);
+
+    rotateAdjacentFace(static_cast<Face>(faceIndex), static_cast<Turn>(turnIndex));
+
+    return true;
+}
+
+bool cube::Cube::applyMove(int faceIndex, int turnIndex)
+{
+    return applyRotation(faceIndex, turnIndex);
+}
+
+void cube::Cube::randomize()
+{
+    // Initialize random number generator
+    std::random_device rd;
+    std::mt19937 gen(rd());
+
+    // Determine random scramble length
+    std::uniform_int_distribution<int> length_dist(24, 44);
+    int scramble_length = length_dist(gen);
+
+    // Determine which move to apply (0-5 for face, 0-2 for turn type)
+    std::uniform_int_distribution<int> face_dist(0, 5);
+    std::uniform_int_distribution<int> turn_dist(0, 2);
+
+    // Apply random moves
+    for (int i = 0; i < scramble_length; ++i)
+    {
+        int face = face_dist(gen);
+        int turn = turn_dist(gen);
+        applyMove(face, turn);
+    }
+
+    std::cout << "-> Cube randomized with " << scramble_length << " moves\n";
 }

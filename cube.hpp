@@ -16,27 +16,14 @@ namespace cube
         void rotateFaceCCW(int face);
         void rotateFace180(int face);
 
-
-        void rotateU();
-        void rotateR();
-        void rotateF();
-        void rotateD();
-        void rotateL();
-        void rotateB();
-
-        void rotateUprime();
-        void rotateRprime();
-        void rotateFprime();
-        void rotateDprime();
-        void rotateLprime();
-        void rotateBprime();
-
-        void rotateU2();
-        void rotateR2();
-        void rotateF2();
-        void rotateD2();
-        void rotateL2();
-        void rotateB2();
+        bool applyRotation(int faceIndex, int turnIndex);
+        void rotateAdjacentFace(Face face, Turn turn);
+        bool rotateAdjacentU(Turn turn);
+        bool rotateAdjacentD(Turn turn);
+        bool rotateAdjacentR(Turn turn);
+        bool rotateAdjacentL(Turn turn);
+        bool rotateAdjacentF(Turn turn);
+        bool rotateAdjacentB(Turn turn);
 
         void printSticker(int index) const;
 
@@ -47,15 +34,16 @@ namespace cube
 
         void reset();
 
-        void displayCube() const;
-        void displayFace(int face) const;
-        void displayCube3d() const;
-        void displayCrossMap() const;
         void cubeOrientationGuide() const;
-        void inputCubeState();
         std::string serializeCube() const;
         void printSerializedCube() const;
+        void displayFace(int face) const;
+        void displayCrossMap() const;
+        void displayCube3d() const;
+        void displayCube() const;
         bool isSolved() const;
+        void inputCubeState();
+        void randomize();
 
         bool applyMove(int face, int turn);
 
