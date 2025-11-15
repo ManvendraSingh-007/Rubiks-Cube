@@ -1,4 +1,7 @@
 #include <iostream>
+#include <vector>
+#include <functional>
+#include <random>
 #include "cube.hpp"
 
 cube::Cube::Cube()
@@ -101,9 +104,17 @@ bool cube::Cube::applyMove(int faceIndex, int turnIndex)
     return true;
 }
 
+// FACE ROTATION PRIMITIVES - The Core Algorithms
+
+/// Rotate a face 90° clockwise (CW)
+/// Maps: [0,1,2,3,4,5,6,7,8] -> [6,3,0,7,4,1,8,5,2]
+/// Grid visualization:
+///   0 1 2       6 7 8
+///   3 4 5  -->  3 4 1
+///   6 7 8       0 5 2
 void cube::Cube::rotateFaceCW(int face)
 {
-    int start{face * 9};
+    const int start{face * 9};
     int tempArray[9];
 
     for (int i{}; i < ROW * COLUMN; ++i)
@@ -122,17 +133,58 @@ void cube::Cube::rotateFaceCW(int face)
     cubeState[start + 8] = tempArray[2];
 }
 
+/// Rotate a face 90° counter clockwise (CCW)
+/// Maps: [0,1,2,3,4,5,6,7,8] -> [2,5,8,1,4,7,0,3,6]
+/// Grid visualization:
+///   0 1 2       2 5 8
+///   3 4 5  -->  1 4 7
+///   6 7 8       0 3 6
 void cube::Cube::rotateFaceCCW(int face)
 {
-    rotateFaceCW(face);
-    rotateFaceCW(face);
-    rotateFaceCW(face);
+    const int start{face * 9};
+    int tempArray[9];
+
+    for (int i{}; i < ROW * COLUMN; ++i)
+    {
+        tempArray[i] = cubeState[start + i];
+    }
+
+    cubeState[start + 0] = tempArray[2];
+    cubeState[start + 1] = tempArray[5];
+    cubeState[start + 2] = tempArray[8];
+    cubeState[start + 3] = tempArray[1];
+    cubeState[start + 4] = tempArray[4];
+    cubeState[start + 5] = tempArray[7];
+    cubeState[start + 6] = tempArray[0];
+    cubeState[start + 7] = tempArray[3];
+    cubeState[start + 8] = tempArray[6];
 }
 
+/// Rotate a face 180° clockwise (180)
+/// Maps: [0,1,2,3,4,5,6,7,8] -> [8,7,6,5,4,3,2,1,0]
+/// Grid visualization:
+///   0 1 2       8 7 6
+///   3 4 5  -->  5 4 3
+///   6 7 8       2 1 0
 void cube::Cube::rotateFace180(int face)
 {
-    rotateFaceCW(face);
-    rotateFaceCW(face);
+    const int start{face * 9};
+    int tempArray[9];
+
+    for (int i{}; i < ROW * COLUMN; ++i)
+    {
+        tempArray[i] = cubeState[start + i];
+    }
+
+    cubeState[start + 0] = tempArray[8];
+    cubeState[start + 1] = tempArray[7];
+    cubeState[start + 2] = tempArray[6];
+    cubeState[start + 3] = tempArray[5];
+    cubeState[start + 4] = tempArray[4];
+    cubeState[start + 5] = tempArray[3];
+    cubeState[start + 6] = tempArray[2];
+    cubeState[start + 7] = tempArray[1];
+    cubeState[start + 8] = tempArray[0];
 }
 
 // === U move (Up face clockwise) ===
@@ -382,4 +434,38 @@ void cube::Cube::rotateB2()
 {
     rotateB();
     rotateB();
+}
+
+using ActionFunction = std::function<void()>;
+void cube::Cube::randomize() {
+    std::vector<ActionFunction> action_map = {
+        nullptr, // Index 0 (unused)
+        [this]() { rotateU(); }, [this]() { rotateU2(); }, [this]() { rotateUprime(); },
+        [this]() { rotateR(); }, [this]() { rotateR2(); }, [this]() { rotateRprime(); },
+        [this]() { rotateF(); }, [this]() { rotateF2(); }, [this]() { rotateFprime(); },
+        [this]() { rotateD(); }, [this]() { rotateD2(); }, [this]() { rotateDprime(); },
+        [this]() { rotateL(); }, [this]() { rotateL2(); }, [this]() { rotateLprime(); },
+        [this]() { rotateB(); }, [this]() { rotateB2(); }, [this]() { rotateBprime(); }
+    };
+
+    // Set up random number generation for both scramble length and move selection
+    std::random_device rd;
+    std::mt19937 g(rd());
+    
+    //  Determine a random scramble length (n) between 20 and 40 moves
+    std::uniform_int_distribution<int> length_dist(20, 40);
+    int scramble_length = length_dist(g);
+
+    // Determine which function index (1 to 18) to call randomly for each step
+    std::uniform_int_distribution<int> action_dist(1, 18);
+
+    for (int i = 0; i < scramble_length; ++i) {
+        int random_action_index = action_dist(g);
+        
+        // Call the randomly selected function
+        if (action_map[random_action_index]) {
+            action_map[random_action_index](); 
+        }
+    }
+    std::cout << "--- Scramble Complete ---" << std::endl;
 }
