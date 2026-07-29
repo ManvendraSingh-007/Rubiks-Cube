@@ -1,13 +1,16 @@
-cmake_minimum_required(VERSION 3.10)
-project(RubiksCube)
+cmake_minimum_required(VERSION 3.15)
+project(RubiksCube VERSION 1.0 LANGUAGES CXX)
 
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
-# Add all .cpp files
+include_directories(include)
+
 add_executable(rubiks
-    main.cpp
-    cube.cpp
-    cubeIO.cpp
-    cubeCLI.cpp
+  src/main.cpp
+  src/cube.cpp
+  src/cubeIO.cpp
+  src/cubeCLI.cpp
 )
