@@ -22,16 +22,16 @@ cd Rubiks-Cube
 ### 2. Compile the project
 ```bash
 # Using standard g++ compiler
-g++ -std=c++17 main.cpp cube.cpp cubeCLI.cpp cubeIO.cpp -o rubiks && ./rubiks
+g++ -std=c++17 src/main.cpp src/cube.cpp src/cubeCLI.cpp src/cubeIO.cpp -o rubiks && ./rubiks
 ```
 or using cmake
 ```bash
-mkdir build && cd build && cmake .. && cmake --build ../build
+mkdir build && cd build && cmake .. && cmake --build .
 ```
 
-### 3. Run the interactive interface
+### 3. Run the interactive interface (if built with cmake)
 ```bash
-../build/rubiks
+./rubiks
 ```
 
 ---
