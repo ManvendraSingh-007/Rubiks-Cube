@@ -22,7 +22,7 @@ cd Rubiks-Cube
 ### 2. Compile the project
 ```bash
 # Using standard g++ compiler
-g++ -std=c++17 main.cpp cube.cpp cubeCLI.cpp cubeIO.cpp -o rubiks
+g++ -std=c++17 main.cpp cube.cpp cubeCLI.cpp cubeIO.cpp -o rubiks && ./rubiks
 ```
 or using cmake
 ```bash
