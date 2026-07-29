@@ -26,12 +26,12 @@ g++ -std=c++17 main.cpp cube.cpp cubeCLI.cpp cubeIO.cpp -o rubiks
 ```
 or using cmake
 ```bash
-mkdir build && cd build && cmake .. && cmake --build ./build
+mkdir build && cd build && cmake .. && cmake --build ../build
 ```
 
 ### 3. Run the interactive interface
 ```bash
-./build/rubiks
+../build/rubiks
 ```
 
 ---
