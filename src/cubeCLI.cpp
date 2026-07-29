@@ -1,5 +1,5 @@
-#include "cubeCLI.hpp"
-#include "cubeDefining.hpp"
+#include "../include/cubeCLI.hpp"
+#include "../include/cubeDefining.hpp"
 
 #include <algorithm>
 #include <cctype>
@@ -20,19 +20,20 @@ constexpr std::string_view HELP_TEXT = R"(
 [Display Commands]
   dca          - Display cube in 3D array style
   dcf          - Display all 6 individual faces
-  df{0-5}     - Display specific face (0=U, 1=R, 2=F, 3=D, 4=L, 5=B)
+  df{0-5}      - Display specific face (0=U, 1=R, 2=F, 3=D, 4=L, 5=B)
   dcm          - Display unfolded cross-map view
 
 [Cube State Commands]
+  in           - Input cube state manually
   sc, reset    - Reset cube to solved state
   rc           - Randomize cube to scrambled state
   toggle, mode - Toggle display mode (Numbers ↔ Alphabet)
 
 [History & Utility]
-  his, history    - Show all performed moves
-  clshis, erase      - Clear move history
-  cls, clear         - Clear terminal screen
-  help, ?            - Show this help text
+  his, history - Show all performed moves
+  erase        - Clear move history
+  cls, clear   - Clear terminal screen
+  help, ?      - Show this help text
 
 [Rotation Commands]
   Faces: u r f d l b (Up, Right, Front, Down, Left, Back)
@@ -235,7 +236,8 @@ void cube::cubeCLI::processCommand(std::string_view input) {
   } else if (lower == "rc") {
     cubeInstance.randomize();
     std::cout << "-> Cube randomized to SCRAMBLED state\n";
-
+  } else if (lower == "in") {
+    cubeInstance.inputCubeState();
     // MODE TOGGLE
   } else if (lower == "toggle" || lower == "mode") {
     cubeInstance.colorMode = !cubeInstance.colorMode;

@@ -1,4 +1,4 @@
-#include "cubeCLI.hpp"
+#include "../include/cubeCLI.hpp"
 
 int main() {
 

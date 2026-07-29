@@ -1,5 +1,5 @@
-#include "cube.hpp"
-#include "cubeDefining.hpp"
+#include "../include/cube.hpp"
+#include "../include/cubeDefining.hpp"
 #include <bitset>
 #include <cstdint>
 #include <iostream>
